@@ -1,0 +1,14 @@
+---
+- name: "Pyapp : Reload systemd"
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+
+- name: "Pyapp : Reload nginx"
+  ansible.builtin.systemd_service:
+    name: nginx
+    state: reloaded
+
+- name: "Pyapp : Reload gunicorn"
+  ansible.builtin.systemd_service:
+    name: "{{ pyapp_app_name }}"
+    state: reloaded

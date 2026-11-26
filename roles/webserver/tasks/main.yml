@@ -1,0 +1,103 @@
+---
+- name: Install nginx and Python packages
+  ansible.builtin.apt:
+    name: "{{ webserver_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Create application group
+  ansible.builtin.group:
+    name: "{{ webserver_app_group }}"
+    system: true
+    state: present
+
+- name: Create application user
+  ansible.builtin.user:
+    name: "{{ webserver_app_user }}"
+    group: "{{ webserver_app_group }}"
+    system: true
+    shell: /usr/sbin/nologin
+    home: "{{ webserver_app_dir }}"
+    create_home: false
+    state: present
+
+- name: Create application directory
+  ansible.builtin.file:
+    path: "{{ webserver_app_dir }}"
+    state: directory
+    owner: "{{ webserver_app_user }}"
+    group: "{{ webserver_app_group }}"
+    mode: "0755"
+
+- name: Create environment file directory
+  ansible.builtin.file:
+    path: "{{ webserver_env_file | dirname }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Deploy systemd unit for gunicorn
+  ansible.builtin.template:
+    src: webserver.service.j2
+    dest: "/etc/systemd/system/{{ webserver_app_name }}.service"
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - "webserver : Reload systemd"
+    - "webserver : Restart webserver"
+
+- name: Deploy nginx vhost
+  ansible.builtin.template:
+    src: nginx-vhost.conf.j2
+    dest: "/etc/nginx/sites-available/{{ webserver_app_name }}.conf"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: "webserver : Reload nginx"
+
+- name: Enable nginx vhost
+  ansible.builtin.file:
+    src: "/etc/nginx/sites-available/{{ webserver_app_name }}.conf"
+    dest: "/etc/nginx/sites-enabled/{{ webserver_app_name }}.conf"
+    state: link
+  notify: "webserver : Reload nginx"
+
+- name: Remove default nginx site
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  when: webserver_remove_default_site | bool
+  notify: "webserver : Reload nginx"
+
+- name: Validate nginx configuration
+  ansible.builtin.command: nginx -t
+  changed_when: false
+  check_mode: false
+  tags: [config]
+
+- name: Flush handlers after nginx validation
+  ansible.builtin.meta: flush_handlers
+
+- name: Allow HTTP in host firewall
+  community.general.ufw:
+    rule: allow
+    port: "{{ webserver_listen_port | string }}"
+    proto: tcp
+  when: webserver_manage_firewall | bool
+  tags: [firewall]
+
+- name: Enable and start gunicorn service
+  ansible.builtin.systemd:
+    name: "{{ webserver_app_name }}"
+    enabled: true
+    state: started
+    daemon_reload: true
+
+- name: Enable and start nginx service
+  ansible.builtin.systemd:
+    name: nginx
+    enabled: true
+    state: started

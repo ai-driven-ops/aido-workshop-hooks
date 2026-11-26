@@ -1,0 +1,6 @@
+# Guardrails are reviewed by the people accountable for them.
+# Replace the team names with yours (Bitbucket: use your instance's code-owner / default-reviewer rules).
+/.github/hooks/    @your-org/ops-leads
+/scripts/hooks/    @your-org/ops-leads
+/.github/agents/   @your-org/ops-leads
+/.vscode/settings.json @your-org/ops-leads

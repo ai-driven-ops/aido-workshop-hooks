@@ -1,0 +1,6 @@
+{
+  "github.copilot.chat.codeGeneration.useInstructionFiles": true,
+  "chat.includeApplyingInstructions": true,
+  "chat.promptFiles": true,
+  "chat.includeReferencedInstructions": true
+}

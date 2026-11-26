@@ -1,0 +1,23 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Gunicorn serving {{ pyapp_app_name }} (Python)
+After=network.target
+
+[Service]
+Type=simple
+User={{ pyapp_app_user }}
+Group={{ pyapp_app_group }}
+WorkingDirectory={{ pyapp_app_dir }}
+EnvironmentFile={{ pyapp_env_file }}
+ExecStart={{ pyapp_gunicorn_bin }} --workers {{ pyapp_app_workers }} --bind 127.0.0.1:{{ pyapp_app_port }} {{ pyapp_app_module }}
+ExecReload={{ pyapp_kill_bin }} -s HUP $MAINPID
+Restart=on-failure
+RestartSec={{ pyapp_restart_sec }}
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths={{ pyapp_app_dir }}
+
+[Install]
+WantedBy=multi-user.target

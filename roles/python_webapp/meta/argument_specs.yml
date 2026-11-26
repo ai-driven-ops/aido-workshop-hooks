@@ -1,0 +1,145 @@
+---
+argument_specs:
+  main:
+    short_description: Deploy a Python web application with gunicorn, systemd and optional nginx
+    options:
+      python_webapp_name:
+        type: str
+        description: Short application name (account, unit, directory, vhost).
+        default: myapp
+      python_webapp_user:
+        type: str
+        description: System account running gunicorn.
+      python_webapp_group:
+        type: str
+        description: System group running gunicorn.
+      python_webapp_dir:
+        type: path
+        description: Absolute base directory of the application.
+      python_webapp_src_dir:
+        type: path
+        description: Absolute checkout directory of the code.
+      python_webapp_venv_dir:
+        type: path
+        description: Absolute virtualenv directory.
+      python_webapp_repo:
+        type: str
+        description: Git repository URL of the application.
+      python_webapp_version:
+        type: str
+        description: Branch, tag or commit to deploy.
+        default: main
+      python_webapp_requirements_file:
+        type: str
+        description: Requirements file, relative to the checkout directory.
+        default: requirements.txt
+      python_webapp_python_bin:
+        type: str
+        description: Python interpreter used to create the virtualenv.
+        default: python3
+      python_webapp_pip_packages:
+        type: list
+        elements: str
+        description: Extra pip packages installed in the virtualenv (must include gunicorn).
+      python_webapp_system_packages:
+        type: list
+        elements: str
+        description: OS packages installed with apt.
+      python_webapp_module:
+        type: str
+        description: WSGI entry point ("module:callable").
+        default: "app:app"
+      python_webapp_gunicorn_bin:
+        type: path
+        description: Absolute path of the gunicorn executable.
+      python_webapp_bind_address:
+        type: str
+        description: Address gunicorn binds to.
+        default: 127.0.0.1
+      python_webapp_port:
+        type: int
+        description: TCP port gunicorn listens on (1-65535).
+        default: 8000
+      python_webapp_workers:
+        type: int
+        description: Number of gunicorn workers.
+        default: 3
+      python_webapp_gunicorn_timeout:
+        type: int
+        description: Gunicorn worker timeout in seconds.
+        default: 30
+      python_webapp_service_read_write_paths:
+        type: list
+        elements: path
+        description: Extra writable paths for the service (ReadWritePaths).
+        default: []
+      python_webapp_env_dir:
+        type: path
+        description: Directory of the environment file.
+      python_webapp_env_file:
+        type: path
+        description: Environment file read by systemd (secrets, mode 0600).
+      python_webapp_env:
+        type: dict
+        description: Variables written to the environment file. Provide secrets from ansible-vault.
+        default: {}
+      python_webapp_dir_mode:
+        type: str
+        description: Mode of the application directory.
+        default: "0750"
+      python_webapp_env_dir_mode:
+        type: str
+        description: Mode of the environment directory.
+        default: "0750"
+      python_webapp_env_file_mode:
+        type: str
+        description: Mode of the environment file.
+        default: "0600"
+      python_webapp_unit_mode:
+        type: str
+        description: Mode of the systemd unit file.
+        default: "0644"
+      python_webapp_nginx_enabled:
+        type: bool
+        description: Publish the application through nginx.
+        default: true
+      python_webapp_nginx_packages:
+        type: list
+        elements: str
+        description: OS packages installed when nginx is enabled.
+      python_webapp_server_name:
+        type: str
+        description: nginx server_name.
+      python_webapp_nginx_http_port:
+        type: int
+        description: Public HTTP port.
+        default: 80
+      python_webapp_nginx_https_port:
+        type: int
+        description: Public HTTPS port.
+        default: 443
+      python_webapp_nginx_bin:
+        type: str
+        description: nginx executable used for the configuration test.
+        default: nginx
+      python_webapp_nginx_log_dir:
+        type: path
+        description: Directory of the nginx logs.
+      python_webapp_proxy_read_timeout:
+        type: str
+        description: nginx proxy_read_timeout (for example 60s).
+        default: 60s
+      python_webapp_tls_enabled:
+        type: bool
+        description: Serve HTTPS and redirect HTTP to HTTPS.
+        default: true
+      python_webapp_tls_cert:
+        type: path
+        description: Absolute path of the TLS certificate (full chain).
+      python_webapp_tls_key:
+        type: path
+        description: Absolute path of the TLS private key.
+      python_webapp_tls_protocols:
+        type: str
+        description: Value of ssl_protocols.
+        default: "TLSv1.2 TLSv1.3"

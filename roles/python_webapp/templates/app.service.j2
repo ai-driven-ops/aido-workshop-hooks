@@ -1,0 +1,24 @@
+# {{ ansible_managed }}
+[Unit]
+Description={{ python_webapp_name }} (gunicorn)
+After=network.target
+
+[Service]
+Type=simple
+User={{ python_webapp_user }}
+Group={{ python_webapp_group }}
+WorkingDirectory={{ python_webapp_src_dir }}
+EnvironmentFile={{ python_webapp_env_file }}
+ExecStart={{ python_webapp_gunicorn_bin }} --workers {{ python_webapp_workers }} --timeout {{ python_webapp_gunicorn_timeout }} --bind {{ python_webapp_bind_address }}:{{ python_webapp_port }} --access-logfile - --error-logfile - {{ python_webapp_module }}
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+{% if python_webapp_service_read_write_paths | length > 0 %}
+ReadWritePaths={{ python_webapp_service_read_write_paths | join(' ') }}
+{% endif %}
+
+[Install]
+WantedBy=multi-user.target

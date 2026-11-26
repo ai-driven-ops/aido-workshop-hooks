@@ -1,0 +1,25 @@
+---
+# Prerequisites (documented here because they are provided outside the role):
+# - TLS certificate and key at python_webapp_tls_cert / python_webapp_tls_key when TLS is enabled.
+# - Secrets passed through python_webapp_env from ansible-vault in the calling playbook.
+# Only ansible.builtin modules are used, so no collection is required (requirements.yml not needed).
+galaxy_info:
+  role_name: python_webapp
+  author: Ops/SysAdmin team
+  description: Deploy a Python web application (gunicorn + systemd, optional nginx with TLS) on Linux
+  license: MIT
+  min_ansible_version: "2.14"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - jammy
+        - noble
+    - name: Debian
+      versions:
+        - bookworm
+  galaxy_tags:
+    - python
+    - gunicorn
+    - nginx
+dependencies: []
+collections: []

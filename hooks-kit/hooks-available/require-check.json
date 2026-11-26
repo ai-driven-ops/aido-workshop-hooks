@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "hooks": {
+    "postToolUse": [
+      {
+        "type": "command",
+        "bash": "python3 scripts/hooks/require_check.py",
+        "powershell": "python scripts\\hooks\\require_check.py",
+        "timeoutSec": 30
+      }
+    ],
+    "agentStop": [
+      {
+        "type": "command",
+        "bash": "python3 scripts/hooks/require_check.py",
+        "powershell": "python scripts\\hooks\\require_check.py",
+        "timeoutSec": 60
+      }
+    ]
+  }
+}

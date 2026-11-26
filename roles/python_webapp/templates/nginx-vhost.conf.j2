@@ -1,0 +1,35 @@
+# {{ ansible_managed }}
+{% if python_webapp_tls_enabled | bool %}
+server {
+    listen {{ python_webapp_nginx_http_port }};
+    server_name {{ python_webapp_server_name }};
+    server_tokens off;
+
+    return 301 https://$host$request_uri;
+}
+
+{% endif %}
+server {
+{% if python_webapp_tls_enabled | bool %}
+    listen {{ python_webapp_nginx_https_port }} ssl;
+    ssl_certificate {{ python_webapp_tls_cert }};
+    ssl_certificate_key {{ python_webapp_tls_key }};
+    ssl_protocols {{ python_webapp_tls_protocols }};
+{% else %}
+    listen {{ python_webapp_nginx_http_port }};
+{% endif %}
+    server_name {{ python_webapp_server_name }};
+    server_tokens off;
+
+    access_log {{ python_webapp_nginx_log_dir }}/{{ python_webapp_name }}.access.log;
+    error_log  {{ python_webapp_nginx_log_dir }}/{{ python_webapp_name }}.error.log;
+
+    location / {
+        proxy_pass http://{{ python_webapp_bind_address }}:{{ python_webapp_port }};
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout {{ python_webapp_proxy_read_timeout }};
+    }
+}

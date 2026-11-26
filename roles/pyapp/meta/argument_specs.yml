@@ -1,0 +1,88 @@
+---
+argument_specs:
+  main:
+    short_description: Deploy a Python (gunicorn) web application behind nginx
+    description:
+      - Installs packages, creates the service account, deploys the systemd unit and the nginx vhost.
+      - Application code must exist in C(pyapp_app_dir) and the env file must exist before the service starts.
+    options:
+      pyapp_app_name:
+        type: str
+        description: Short application name (unit, user, vhost, logs).
+      pyapp_app_user:
+        type: str
+        description: System user running gunicorn.
+      pyapp_app_group:
+        type: str
+        description: System group running gunicorn.
+      pyapp_app_dir:
+        type: path
+        description: Directory containing the application code.
+      pyapp_app_module:
+        type: str
+        description: WSGI entry point (module:callable).
+      pyapp_app_port:
+        type: int
+        description: Internal gunicorn port on 127.0.0.1.
+      pyapp_app_workers:
+        type: int
+        description: Number of gunicorn workers.
+      pyapp_gunicorn_bin:
+        type: path
+        description: Gunicorn executable.
+      pyapp_kill_bin:
+        type: path
+        description: Kill executable used for graceful reload.
+      pyapp_restart_sec:
+        type: int
+        description: Seconds before systemd restarts a failed gunicorn.
+      pyapp_server_name:
+        type: str
+        description: nginx server_name.
+      pyapp_listen_port:
+        type: int
+        description: External HTTP port.
+      pyapp_proxy_read_timeout:
+        type: str
+        description: nginx proxy_read_timeout value.
+      pyapp_nginx_log_dir:
+        type: path
+        description: Directory of nginx logs.
+      pyapp_nginx_sites_available:
+        type: path
+        description: nginx sites-available directory.
+      pyapp_nginx_sites_enabled:
+        type: path
+        description: nginx sites-enabled directory.
+      pyapp_packages:
+        type: list
+        elements: str
+        description: OS packages to install.
+      pyapp_extra_packages:
+        type: list
+        elements: str
+        description: Additional application OS packages.
+      pyapp_manage_firewall:
+        type: bool
+        description: Add ufw allow rules (never enables ufw).
+      pyapp_remove_default_site:
+        type: bool
+        description: Remove the default nginx site.
+      pyapp_env_file:
+        type: path
+        description: Root-owned secrets file (0600), provisioned by the calling playbook.
+      pyapp_tls_enabled:
+        type: bool
+        description: Serve HTTPS and redirect HTTP to HTTPS.
+      pyapp_tls_port:
+        type: int
+        description: External HTTPS port.
+      pyapp_tls_cert:
+        type: path
+        description: Certificate path on the target host.
+      pyapp_tls_key:
+        type: path
+        description: Private key path on the target host.
+      pyapp_tls_protocols:
+        type: str
+        description: Accepted TLS protocols.

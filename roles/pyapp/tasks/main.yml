@@ -1,0 +1,148 @@
+---
+- name: Validate role variables
+  ansible.builtin.assert:
+    that:
+      - pyapp_app_port | int > 1023
+      - pyapp_app_port | int < 65536
+      - pyapp_listen_port | int > 0
+      - pyapp_listen_port | int < 65536
+      - pyapp_tls_port | int > 0
+      - pyapp_tls_port | int < 65536
+      - pyapp_app_workers | int > 0
+      - pyapp_app_dir is match('^/')
+      - pyapp_env_file is match('^/')
+      - not (pyapp_tls_enabled | bool) or (pyapp_tls_cert is match('^/') and pyapp_tls_key is match('^/'))
+    fail_msg: Invalid pyapp_* variable (ports, absolute paths or TLS settings)
+    quiet: true
+  tags: [always]
+
+- name: Install nginx and Python packages
+  ansible.builtin.apt:
+    name: "{{ pyapp_packages + pyapp_extra_packages }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  tags: [packages]
+
+- name: Create application group
+  ansible.builtin.group:
+    name: "{{ pyapp_app_group }}"
+    system: true
+    state: present
+  tags: [config]
+
+- name: Create application user
+  ansible.builtin.user:
+    name: "{{ pyapp_app_user }}"
+    group: "{{ pyapp_app_group }}"
+    system: true
+    shell: /usr/sbin/nologin
+    home: "{{ pyapp_app_dir }}"
+    create_home: false
+    state: present
+  tags: [config]
+
+- name: Create application directory
+  ansible.builtin.file:
+    path: "{{ pyapp_app_dir }}"
+    state: directory
+    owner: "{{ pyapp_app_user }}"
+    group: "{{ pyapp_app_group }}"
+    mode: "0755"
+  tags: [config]
+
+- name: Create environment file directory
+  ansible.builtin.file:
+    path: "{{ pyapp_env_file | dirname }}"
+    state: directory
+    owner: root
+    group: "{{ pyapp_app_group }}"
+    mode: "0750"
+  tags: [config]
+
+- name: Restrict environment file permissions
+  ansible.builtin.file:
+    path: "{{ pyapp_env_file }}"
+    state: file
+    owner: root
+    group: root
+    mode: "0600"
+  tags: [config]
+
+- name: Deploy systemd unit for gunicorn
+  ansible.builtin.template:
+    src: pyapp.service.j2
+    dest: "/etc/systemd/system/{{ pyapp_app_name }}.service"
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - "Pyapp : Reload systemd"
+    - "Pyapp : Reload gunicorn"
+  tags: [config]
+
+- name: Deploy nginx vhost
+  ansible.builtin.template:
+    src: nginx-vhost.conf.j2
+    dest: "{{ pyapp_nginx_sites_available }}/{{ pyapp_app_name }}.conf"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: "Pyapp : Reload nginx"
+  tags: [config]
+
+- name: Enable nginx vhost
+  ansible.builtin.file:
+    src: "{{ pyapp_nginx_sites_available }}/{{ pyapp_app_name }}.conf"
+    dest: "{{ pyapp_nginx_sites_enabled }}/{{ pyapp_app_name }}.conf"
+    state: link
+  notify: "Pyapp : Reload nginx"
+  tags: [config]
+
+- name: Remove default nginx site
+  ansible.builtin.file:
+    path: "{{ pyapp_nginx_sites_enabled }}/default"
+    state: absent
+  when: pyapp_remove_default_site | bool
+  notify: "Pyapp : Reload nginx"
+  tags: [config]
+
+- name: Validate nginx configuration
+  # No module exists for nginx -t; read-only check
+  ansible.builtin.command: nginx -t
+  changed_when: false
+  check_mode: false
+  tags: [config]
+
+- name: Flush handlers after nginx validation
+  ansible.builtin.meta: flush_handlers
+
+- name: Allow HTTP in host firewall
+  community.general.ufw:
+    rule: allow
+    port: "{{ pyapp_listen_port | string }}"
+    proto: tcp
+  when: pyapp_manage_firewall | bool
+  tags: [firewall]
+
+- name: Allow HTTPS in host firewall
+  community.general.ufw:
+    rule: allow
+    port: "{{ pyapp_tls_port | string }}"
+    proto: tcp
+  when: pyapp_manage_firewall | bool and pyapp_tls_enabled | bool
+  tags: [firewall]
+
+- name: Enable and start gunicorn service
+  ansible.builtin.systemd_service:
+    name: "{{ pyapp_app_name }}"
+    enabled: true
+    state: started
+  tags: [service]
+
+- name: Enable and start nginx service
+  ansible.builtin.systemd_service:
+    name: nginx
+    enabled: true
+    state: started
+  tags: [service]

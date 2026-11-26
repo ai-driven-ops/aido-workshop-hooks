@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "python3 scripts/hooks/guardrails.py",
+        "powershell": "python scripts\\hooks\\guardrails.py",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}

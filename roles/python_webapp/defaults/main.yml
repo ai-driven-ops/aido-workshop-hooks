@@ -1,0 +1,109 @@
+---
+# python_webapp_name: short name of the application. Used for the Linux account, the systemd
+# unit, the install directory, the nginx vhost and the log file names.
+python_webapp_name: myapp
+
+# python_webapp_user / python_webapp_group: unprivileged system account running gunicorn.
+python_webapp_user: "{{ python_webapp_name }}"
+python_webapp_group: "{{ python_webapp_name }}"
+
+# python_webapp_dir: base directory. Code goes in <dir>/src, the virtualenv in <dir>/venv.
+python_webapp_dir: "/opt/{{ python_webapp_name }}"
+
+# python_webapp_src_dir: checkout directory of the application code.
+python_webapp_src_dir: "{{ python_webapp_dir }}/src"
+
+# python_webapp_venv_dir: Python virtualenv holding the dependencies and gunicorn.
+python_webapp_venv_dir: "{{ python_webapp_dir }}/venv"
+
+# python_webapp_repo: git repository containing the application code (public or reachable
+# without interactive credentials).
+python_webapp_repo: "https://github.com/example/myapp.git"
+
+# python_webapp_version: branch, tag or commit to deploy. Pin a tag or a commit in production.
+python_webapp_version: main
+
+# python_webapp_requirements_file: pip requirements file, relative to the checkout directory.
+python_webapp_requirements_file: requirements.txt
+
+# python_webapp_python_bin: Python interpreter used to create the virtualenv.
+python_webapp_python_bin: python3
+
+# python_webapp_pip_packages: extra packages installed in the virtualenv (gunicorn is required).
+python_webapp_pip_packages:
+  - gunicorn
+
+# python_webapp_system_packages: OS packages required to build and run the application (apt).
+python_webapp_system_packages:
+  - python3
+  - python3-venv
+  - python3-pip
+  - git
+  - acl   # lets Ansible become the unprivileged application user
+
+# python_webapp_module: WSGI entry point passed to gunicorn ("module:callable").
+python_webapp_module: "app:app"
+
+# python_webapp_gunicorn_bin: gunicorn executable inside the virtualenv.
+python_webapp_gunicorn_bin: "{{ python_webapp_venv_dir }}/bin/gunicorn"
+
+# python_webapp_bind_address / python_webapp_port: where gunicorn listens. Keep the loopback
+# address when nginx is enabled so the application is never exposed directly.
+python_webapp_bind_address: 127.0.0.1
+python_webapp_port: 8000
+
+# python_webapp_workers: number of gunicorn worker processes.
+python_webapp_workers: 3
+
+# python_webapp_gunicorn_timeout: seconds before gunicorn kills a silent worker.
+python_webapp_gunicorn_timeout: 30
+
+# python_webapp_service_read_write_paths: extra writable paths for the service
+# (ProtectSystem=strict makes everything else read-only), for example upload or data dirs.
+python_webapp_service_read_write_paths: []
+
+# python_webapp_env_dir / python_webapp_env_file: environment file read by systemd.
+# The directory is root:<group> 0750 and the file root:root 0600.
+python_webapp_env_dir: "/etc/{{ python_webapp_name }}"
+python_webapp_env_file: "{{ python_webapp_env_dir }}/env"
+
+# python_webapp_env: variables written to the environment file. Secrets (SECRET_KEY,
+# DATABASE_URL...) must come from ansible-vault in the calling playbook, never from this file.
+python_webapp_env: {}
+
+# Modes exposed as variables.
+python_webapp_dir_mode: "0750"
+python_webapp_env_dir_mode: "0750"
+python_webapp_env_file_mode: "0600"
+python_webapp_unit_mode: "0644"
+
+# python_webapp_nginx_enabled: publish the application through an nginx reverse proxy.
+python_webapp_nginx_enabled: true
+
+# python_webapp_nginx_packages: OS packages installed when nginx is enabled.
+python_webapp_nginx_packages:
+  - nginx
+
+# python_webapp_server_name: nginx server_name.
+python_webapp_server_name: "{{ python_webapp_name }}.example.com"
+
+# python_webapp_nginx_http_port / python_webapp_nginx_https_port: public listening ports.
+python_webapp_nginx_http_port: 80
+python_webapp_nginx_https_port: 443
+
+# python_webapp_nginx_bin: nginx executable used for the configuration test.
+python_webapp_nginx_bin: nginx
+
+# python_webapp_nginx_log_dir: directory of the nginx access and error logs.
+python_webapp_nginx_log_dir: /var/log/nginx
+
+# python_webapp_proxy_read_timeout: nginx proxy_read_timeout (must be >= gunicorn timeout).
+python_webapp_proxy_read_timeout: 60s
+
+# python_webapp_tls_enabled: serve HTTPS and redirect HTTP to HTTPS. Set to false for a lab only.
+# The certificate and key must already exist (provisioned by another role or by the caller);
+# nginx -t fails loudly if they are missing.
+python_webapp_tls_enabled: true
+python_webapp_tls_cert: "/etc/ssl/certs/{{ python_webapp_name }}.pem"
+python_webapp_tls_key: "/etc/ssl/private/{{ python_webapp_name }}.key"
+python_webapp_tls_protocols: "TLSv1.2 TLSv1.3"

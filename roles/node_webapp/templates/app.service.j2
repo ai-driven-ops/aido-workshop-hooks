@@ -1,0 +1,23 @@
+# {{ ansible_managed }}
+[Unit]
+Description={{ node_webapp_name }} (Node.js)
+After=network.target
+
+[Service]
+Type=simple
+User={{ node_webapp_user }}
+Group={{ node_webapp_group }}
+WorkingDirectory={{ node_webapp_src_dir }}
+EnvironmentFile={{ node_webapp_env_file }}
+ExecStart={{ node_webapp_node_bin }} {{ node_webapp_entrypoint }}
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+{% if node_webapp_service_read_write_paths | length > 0 %}
+ReadWritePaths={{ node_webapp_service_read_write_paths | join(' ') }}
+{% endif %}
+
+[Install]
+WantedBy=multi-user.target

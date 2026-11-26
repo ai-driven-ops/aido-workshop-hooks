@@ -1,0 +1,18 @@
+# {{ ansible_managed }}
+[Unit]
+Description=Gunicorn serving {{ webserver_app_name }} (Flask)
+After=network.target
+
+[Service]
+Type=simple
+User={{ webserver_app_user }}
+Group={{ webserver_app_group }}
+WorkingDirectory={{ webserver_app_dir }}
+EnvironmentFile=-{{ webserver_env_file }}
+ExecStart=/usr/bin/gunicorn --workers {{ webserver_app_workers }} --bind 127.0.0.1:{{ webserver_app_port }} {{ webserver_app_module }}
+Restart=on-failure
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

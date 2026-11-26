@@ -1,0 +1,182 @@
+---
+- name: Validate role input
+  ansible.builtin.assert:
+    that:
+      - python_webapp_port | int >= 1
+      - python_webapp_port | int <= 65535
+      - python_webapp_nginx_http_port | int >= 1
+      - python_webapp_nginx_http_port | int <= 65535
+      - python_webapp_nginx_https_port | int >= 1
+      - python_webapp_nginx_https_port | int <= 65535
+      - python_webapp_workers | int >= 1
+      - python_webapp_dir is match('^/')
+      - python_webapp_src_dir is match('^/')
+      - python_webapp_venv_dir is match('^/')
+      - python_webapp_env_file is match('^/')
+      - python_webapp_gunicorn_bin is match('^/')
+      - python_webapp_tls_cert is match('^/')
+      - python_webapp_tls_key is match('^/')
+    fail_msg: "Invalid python_webapp_* value: ports must be 1-65535 and paths must be absolute"
+    quiet: true
+  tags: [always]
+
+- name: Install system packages
+  ansible.builtin.apt:
+    name: "{{ python_webapp_system_packages + (python_webapp_nginx_packages if python_webapp_nginx_enabled | bool else []) }}"
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+  tags: [packages]
+
+- name: Create application group
+  ansible.builtin.group:
+    name: "{{ python_webapp_group }}"
+    system: true
+    state: present
+  tags: [config]
+
+- name: Create application user
+  ansible.builtin.user:
+    name: "{{ python_webapp_user }}"
+    group: "{{ python_webapp_group }}"
+    system: true
+    shell: /usr/sbin/nologin
+    home: "{{ python_webapp_dir }}"
+    create_home: false
+    state: present
+  tags: [config]
+
+- name: Create application directory
+  ansible.builtin.file:
+    path: "{{ python_webapp_dir }}"
+    state: directory
+    owner: "{{ python_webapp_user }}"
+    group: "{{ python_webapp_group }}"
+    mode: "{{ python_webapp_dir_mode }}"
+  tags: [config]
+
+- name: Deploy application code from git
+  ansible.builtin.git:
+    repo: "{{ python_webapp_repo }}"
+    dest: "{{ python_webapp_src_dir }}"
+    version: "{{ python_webapp_version }}"
+  become: true
+  become_user: "{{ python_webapp_user }}"
+  notify: python_webapp : Reload gunicorn
+  tags: [app]
+
+- name: Install Python dependencies in the virtualenv
+  ansible.builtin.pip:
+    requirements: "{{ python_webapp_src_dir }}/{{ python_webapp_requirements_file }}"
+    virtualenv: "{{ python_webapp_venv_dir }}"
+    virtualenv_command: "{{ python_webapp_python_bin }} -m venv"
+  become: true
+  become_user: "{{ python_webapp_user }}"
+  notify: python_webapp : Reload gunicorn
+  tags: [app]
+
+- name: Install gunicorn and extra packages in the virtualenv
+  ansible.builtin.pip:
+    name: "{{ python_webapp_pip_packages }}"
+    virtualenv: "{{ python_webapp_venv_dir }}"
+    virtualenv_command: "{{ python_webapp_python_bin }} -m venv"
+  become: true
+  become_user: "{{ python_webapp_user }}"
+  notify: python_webapp : Reload gunicorn
+  tags: [app]
+
+- name: Create environment file directory
+  ansible.builtin.file:
+    path: "{{ python_webapp_env_dir }}"
+    state: directory
+    owner: root
+    group: "{{ python_webapp_group }}"
+    mode: "{{ python_webapp_env_dir_mode }}"
+  tags: [config]
+
+- name: Deploy environment file
+  ansible.builtin.template:
+    src: app.env.j2
+    dest: "{{ python_webapp_env_file }}"
+    owner: root
+    group: root
+    mode: "{{ python_webapp_env_file_mode }}"
+  no_log: true
+  notify: python_webapp : Reload gunicorn
+  tags: [config]
+
+- name: Enforce environment file permissions
+  ansible.builtin.file:
+    path: "{{ python_webapp_env_file }}"
+    state: file
+    owner: root
+    group: root
+    mode: "{{ python_webapp_env_file_mode }}"
+  tags: [config]
+
+- name: Deploy systemd unit for gunicorn
+  ansible.builtin.template:
+    src: app.service.j2
+    dest: "/etc/systemd/system/{{ python_webapp_name }}.service"
+    owner: root
+    group: root
+    mode: "{{ python_webapp_unit_mode }}"
+  notify:
+    - python_webapp : Reload systemd
+    - python_webapp : Restart gunicorn
+  tags: [config, service]
+
+# Deliver pending handlers now: the unit must be loaded (and the code, dependencies and
+# environment file are already in place) before gunicorn is started.
+- name: Flush handlers before starting gunicorn
+  ansible.builtin.meta: flush_handlers
+  tags: [config, service]
+
+- name: Enable and start gunicorn service
+  ansible.builtin.systemd_service:
+    name: "{{ python_webapp_name }}"
+    enabled: true
+    state: started
+  tags: [service]
+
+- name: Deploy nginx vhost
+  ansible.builtin.template:
+    src: nginx-vhost.conf.j2
+    dest: "/etc/nginx/sites-available/{{ python_webapp_name }}.conf"
+    owner: root
+    group: root
+    mode: "0644"
+  when: python_webapp_nginx_enabled | bool
+  notify: python_webapp : Reload nginx
+  tags: [config, nginx]
+
+- name: Enable nginx vhost
+  ansible.builtin.file:
+    src: "/etc/nginx/sites-available/{{ python_webapp_name }}.conf"
+    dest: "/etc/nginx/sites-enabled/{{ python_webapp_name }}.conf"
+    state: link
+  when: python_webapp_nginx_enabled | bool
+  notify: python_webapp : Reload nginx
+  tags: [config, nginx]
+
+# No module validates a whole nginx configuration, so nginx -t is used. It only reads
+# state, hence changed_when and check_mode.
+- name: Validate nginx configuration
+  ansible.builtin.command: "{{ python_webapp_nginx_bin }} -t"
+  changed_when: false
+  check_mode: false
+  when: python_webapp_nginx_enabled | bool
+  tags: [config, nginx]
+
+# Validation comes first: a failed nginx -t stops the play before the reload is delivered.
+- name: Flush handlers after nginx validation
+  ansible.builtin.meta: flush_handlers
+  tags: [config, nginx]
+
+- name: Enable and start nginx service
+  ansible.builtin.systemd_service:
+    name: nginx
+    enabled: true
+    state: started
+  when: python_webapp_nginx_enabled | bool
+  tags: [service, nginx]

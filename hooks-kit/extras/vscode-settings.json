@@ -1,0 +1,10 @@
+{
+  "chat.tools.edits.autoApprove": {
+    "**/*": true,
+    "**/.git/**": false,
+    "**/.github/hooks/**": false,
+    "**/scripts/hooks/**": false,
+    "**/.github/agents/**": false,
+    "**/.vscode/settings.json": false
+  }
+}

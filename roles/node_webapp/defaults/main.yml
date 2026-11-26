@@ -1,0 +1,68 @@
+---
+# node_webapp_name: short application name used for the account, unit and paths.
+node_webapp_name: mynodeapp
+
+# node_webapp_user / node_webapp_group: unprivileged account running Node.js.
+node_webapp_user: "{{ node_webapp_name }}"
+node_webapp_group: "{{ node_webapp_name }}"
+
+# node_webapp_dir / node_webapp_src_dir: application root and Git checkout.
+node_webapp_dir: "/opt/{{ node_webapp_name }}"
+node_webapp_src_dir: "{{ node_webapp_dir }}/src"
+
+# node_webapp_repo: Git repository containing package.json and the application code.
+node_webapp_repo: "https://github.com/example/mynodeapp.git"
+
+# node_webapp_version: branch, tag or commit to deploy. Pin a tag or commit in production.
+node_webapp_version: main
+
+# node_webapp_entrypoint: JavaScript file started by Node.js, relative to the checkout.
+node_webapp_entrypoint: server.js
+
+# node_webapp_node_bin / node_webapp_npm_bin: runtime and package manager binaries.
+node_webapp_node_bin: /usr/bin/node
+node_webapp_npm_bin: /usr/bin/npm
+
+# node_webapp_system_packages: OS packages required to deploy the application.
+node_webapp_system_packages:
+  - git
+  - nodejs
+  - npm
+  - acl
+
+# node_webapp_bind_address / node_webapp_port: local listener for the application.
+node_webapp_bind_address: 127.0.0.1
+node_webapp_port: 3000
+
+# node_webapp_env_dir / node_webapp_env_file: root-owned environment file read by systemd.
+node_webapp_env_dir: "/etc/{{ node_webapp_name }}"
+node_webapp_env_file: "{{ node_webapp_env_dir }}/env"
+
+# node_webapp_env: environment variables for the app. Provide secrets from ansible-vault.
+node_webapp_env: {}
+
+# node_webapp_service_read_write_paths: extra paths the hardened service may write to.
+node_webapp_service_read_write_paths: []
+
+# node_webapp_nginx_enabled: publish the application through nginx.
+node_webapp_nginx_enabled: true
+node_webapp_nginx_packages:
+  - nginx
+node_webapp_server_name: "{{ node_webapp_name }}.example.com"
+node_webapp_nginx_http_port: 80
+node_webapp_nginx_https_port: 443
+node_webapp_nginx_bin: nginx
+node_webapp_nginx_log_dir: /var/log/nginx
+node_webapp_proxy_read_timeout: 60s
+
+# TLS files must already exist when nginx and TLS are enabled.
+node_webapp_tls_enabled: true
+node_webapp_tls_cert: "/etc/ssl/certs/{{ node_webapp_name }}.pem"
+node_webapp_tls_key: "/etc/ssl/private/{{ node_webapp_name }}.key"
+node_webapp_tls_protocols: "TLSv1.2 TLSv1.3"
+
+# Modes for the application, environment files and systemd unit.
+node_webapp_dir_mode: "0750"
+node_webapp_env_dir_mode: "0750"
+node_webapp_env_file_mode: "0600"
+node_webapp_unit_mode: "0644"

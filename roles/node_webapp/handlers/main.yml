@@ -1,0 +1,14 @@
+---
+- name: "Node_webapp : Reload systemd"
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+
+- name: "Node_webapp : Restart application"
+  ansible.builtin.systemd_service:
+    name: "{{ node_webapp_name }}"
+    state: restarted
+
+- name: "Node_webapp : Reload nginx"
+  ansible.builtin.systemd_service:
+    name: nginx
+    state: reloaded

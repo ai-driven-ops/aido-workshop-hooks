@@ -1,0 +1,21 @@
+---
+# All handlers use the same module family (ansible.builtin.systemd_service).
+# Order matters: handlers run in the order they are defined here.
+- name: python_webapp : Reload systemd
+  ansible.builtin.systemd_service:
+    daemon_reload: true
+
+- name: python_webapp : Restart gunicorn
+  ansible.builtin.systemd_service:
+    name: "{{ python_webapp_name }}"
+    state: restarted
+
+- name: python_webapp : Reload gunicorn
+  ansible.builtin.systemd_service:
+    name: "{{ python_webapp_name }}"
+    state: reloaded
+
+- name: python_webapp : Reload nginx
+  ansible.builtin.systemd_service:
+    name: nginx
+    state: reloaded

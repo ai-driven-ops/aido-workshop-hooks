@@ -1,0 +1,5 @@
+.ansible/
+*.retry
+._claude_metadata.json
+.specstory/
+.claude/settings.local.json

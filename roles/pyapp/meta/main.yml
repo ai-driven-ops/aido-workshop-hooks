@@ -1,0 +1,21 @@
+---
+galaxy_info:
+  role_name: pyapp
+  author: Ops/SysAdmin team
+  description: Deploy a Python web application (gunicorn) behind nginx reverse proxy
+  license: MIT
+  min_ansible_version: "2.14"
+  platforms:
+    - name: Debian
+      versions:
+        - bookworm
+    - name: Ubuntu
+      versions:
+        - jammy
+  galaxy_tags:
+    - nginx
+    - python
+    - gunicorn
+dependencies: []
+collections:
+  - community.general

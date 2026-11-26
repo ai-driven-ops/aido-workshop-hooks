@@ -1,0 +1,46 @@
+---
+# webserver_app_name: short name of the application, used for the systemd unit,
+# the Linux user, the vhost file name and the log paths.
+webserver_app_name: flaskapp
+
+# webserver_app_user / webserver_app_group: unprivileged system account that runs gunicorn.
+webserver_app_user: "{{ webserver_app_name }}"
+webserver_app_group: "{{ webserver_app_name }}"
+
+# webserver_app_dir: directory containing the Flask code (deployed by another role/pipeline).
+webserver_app_dir: "/opt/{{ webserver_app_name }}"
+
+# webserver_app_module: WSGI entry point passed to gunicorn ("module:callable").
+webserver_app_module: "app:app"
+
+# webserver_app_port: internal port gunicorn listens on (127.0.0.1 only, never exposed).
+webserver_app_port: 8080
+
+# webserver_app_workers: number of gunicorn worker processes.
+webserver_app_workers: 3
+
+# webserver_server_name: nginx server_name ("_" = catch-all).
+webserver_server_name: "_"
+
+# webserver_listen_port: external port nginx listens on.
+webserver_listen_port: 80
+
+# webserver_packages: OS packages installed on Debian 12 / Ubuntu 22.04.
+webserver_packages:
+  - nginx
+  - python3
+  - python3-venv
+  - python3-flask
+  - gunicorn
+  - ufw
+
+# webserver_manage_firewall: open webserver_listen_port/tcp with ufw. Only adds the allow rule;
+# it never enables ufw, so existing SSH access cannot be cut off.
+webserver_manage_firewall: true
+
+# webserver_remove_default_site: remove the distribution default nginx site.
+webserver_remove_default_site: true
+
+# webserver_env_file: optional root-owned file (mode 0600) holding secrets such as SECRET_KEY.
+# Never put secrets in this role: provision the file from ansible-vault in the calling playbook.
+webserver_env_file: "/etc/{{ webserver_app_name }}/env"

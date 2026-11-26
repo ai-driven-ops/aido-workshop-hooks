@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "hooks": {
+    "postToolUse": [
+      {
+        "type": "command",
+        "bash": "python3 scripts/hooks/check_iac.py",
+        "powershell": "python scripts\\hooks\\check_iac.py",
+        "timeoutSec": 30
+      }
+    ]
+  }
+}

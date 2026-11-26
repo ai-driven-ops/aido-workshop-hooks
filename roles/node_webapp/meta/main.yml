@@ -1,0 +1,25 @@
+---
+# Prerequisites provided outside this role:
+# - TLS certificate and key at node_webapp_tls_cert / node_webapp_tls_key when TLS is enabled.
+# - Secrets passed through node_webapp_env from ansible-vault in the calling playbook.
+galaxy_info:
+  role_name: node_webapp
+  author: Ops/SysAdmin team
+  description: Deploy a Node.js application with systemd and optional nginx TLS proxying
+  license: MIT
+  min_ansible_version: "2.14"
+  platforms:
+    - name: Ubuntu
+      versions:
+        - jammy
+        - noble
+    - name: Debian
+      versions:
+        - bookworm
+  galaxy_tags:
+    - nodejs
+    - npm
+    - nginx
+dependencies: []
+collections:
+  - community.general

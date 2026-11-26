@@ -1,0 +1,83 @@
+---
+# pyapp_app_name: short name of the application (systemd unit, Linux user, vhost, log paths).
+pyapp_app_name: flaskapp
+
+# pyapp_app_user / pyapp_app_group: unprivileged system account that runs gunicorn.
+pyapp_app_user: "{{ pyapp_app_name }}"
+pyapp_app_group: "{{ pyapp_app_name }}"
+
+# pyapp_app_dir: directory containing the application code (deployed by another role/pipeline).
+pyapp_app_dir: "/opt/{{ pyapp_app_name }}"
+
+# pyapp_app_module: WSGI entry point passed to gunicorn ("module:callable").
+pyapp_app_module: "app:app"
+
+# pyapp_app_port: internal port gunicorn listens on (127.0.0.1 only, never exposed).
+pyapp_app_port: 8080
+
+# pyapp_app_workers: number of gunicorn worker processes.
+pyapp_app_workers: 3
+
+# pyapp_gunicorn_bin: path of the gunicorn executable.
+pyapp_gunicorn_bin: /usr/bin/gunicorn
+
+# pyapp_kill_bin: path of the kill executable used for graceful reload (HUP).
+pyapp_kill_bin: /bin/kill
+
+# pyapp_restart_sec: delay before systemd restarts a failed gunicorn.
+pyapp_restart_sec: 5
+
+# pyapp_server_name: nginx server_name ("_" = catch-all).
+pyapp_server_name: "_"
+
+# pyapp_listen_port: external HTTP port nginx listens on.
+pyapp_listen_port: 80
+
+# pyapp_proxy_read_timeout: nginx proxy_read_timeout value.
+pyapp_proxy_read_timeout: 60s
+
+# pyapp_nginx_log_dir: directory of the nginx access and error logs.
+pyapp_nginx_log_dir: /var/log/nginx
+
+# pyapp_nginx_sites_available / pyapp_nginx_sites_enabled: nginx vhost directories.
+pyapp_nginx_sites_available: /etc/nginx/sites-available
+pyapp_nginx_sites_enabled: /etc/nginx/sites-enabled
+
+# pyapp_packages: OS packages installed on Debian 12 / Ubuntu 22.04.
+pyapp_packages:
+  - nginx
+  - python3
+  - python3-venv
+  - gunicorn
+  - ufw
+
+# pyapp_extra_packages: additional OS packages required by the application (e.g. python3-flask).
+pyapp_extra_packages:
+  - python3-flask
+
+# pyapp_manage_firewall: open the listen ports with ufw. Only adds allow rules;
+# it never enables ufw, so existing SSH access cannot be cut off.
+pyapp_manage_firewall: true
+
+# pyapp_remove_default_site: remove the distribution default nginx site.
+pyapp_remove_default_site: true
+
+# pyapp_env_file: root-owned file (mode 0600) holding secrets such as SECRET_KEY.
+# Never put secrets in this role: provision it from ansible-vault in the calling playbook,
+# before this role runs. The role and the service fail loudly when it is missing.
+pyapp_env_file: "/etc/{{ pyapp_app_name }}/env"
+
+# pyapp_tls_enabled: serve HTTPS on pyapp_tls_port and redirect HTTP to HTTPS.
+# Required before any exposure beyond a lab.
+pyapp_tls_enabled: false
+
+# pyapp_tls_port: external HTTPS port nginx listens on.
+pyapp_tls_port: 443
+
+# pyapp_tls_cert / pyapp_tls_key: certificate and private key paths on the target host
+# (provisioned by the calling playbook). Required when pyapp_tls_enabled is true.
+pyapp_tls_cert: "/etc/ssl/certs/{{ pyapp_app_name }}.pem"
+pyapp_tls_key: "/etc/ssl/private/{{ pyapp_app_name }}.key"
+
+# pyapp_tls_protocols: TLS protocols accepted by nginx.
+pyapp_tls_protocols: "TLSv1.2 TLSv1.3"

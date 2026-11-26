@@ -1,0 +1,125 @@
+---
+argument_specs:
+  main:
+    short_description: Deploy a Node.js application with systemd and optional nginx
+    options:
+      node_webapp_name:
+        type: str
+        description: Short application name used for its account, unit and paths.
+        default: mynodeapp
+      node_webapp_user:
+        type: str
+        description: System account running Node.js.
+      node_webapp_group:
+        type: str
+        description: System group running Node.js.
+      node_webapp_dir:
+        type: path
+        description: Absolute application root directory.
+      node_webapp_src_dir:
+        type: path
+        description: Absolute Git checkout directory.
+      node_webapp_repo:
+        type: str
+        description: Git repository containing the application.
+      node_webapp_version:
+        type: str
+        description: Git branch, tag or commit to deploy.
+        default: main
+      node_webapp_entrypoint:
+        type: str
+        description: JavaScript entry point, relative to the checkout.
+        default: server.js
+      node_webapp_node_bin:
+        type: path
+        description: Absolute path to the Node.js executable.
+      node_webapp_npm_bin:
+        type: path
+        description: Absolute path to the npm executable.
+      node_webapp_system_packages:
+        type: list
+        elements: str
+        description: OS packages installed with apt.
+      node_webapp_port:
+        type: int
+        description: Local application listener port (1-65535).
+        default: 3000
+      node_webapp_bind_address:
+        type: str
+        description: Local application listener address.
+        default: 127.0.0.1
+      node_webapp_env_dir:
+        type: path
+        description: Absolute directory containing the root-owned environment file.
+      node_webapp_env_file:
+        type: path
+        description: Absolute path to the application environment file.
+      node_webapp_env:
+        type: dict
+        description: Application variables; provide secrets from ansible-vault.
+        default: {}
+      node_webapp_service_read_write_paths:
+        type: list
+        elements: path
+        description: Extra writable paths for the hardened service.
+        default: []
+      node_webapp_nginx_enabled:
+        type: bool
+        description: Publish the application through nginx.
+        default: true
+      node_webapp_nginx_packages:
+        type: list
+        elements: str
+        description: OS packages installed when nginx is enabled.
+      node_webapp_server_name:
+        type: str
+        description: nginx server_name.
+      node_webapp_nginx_http_port:
+        type: int
+        description: Public HTTP port.
+        default: 80
+      node_webapp_nginx_https_port:
+        type: int
+        description: Public HTTPS port.
+        default: 443
+      node_webapp_nginx_bin:
+        type: str
+        description: nginx executable used for configuration validation.
+        default: nginx
+      node_webapp_nginx_log_dir:
+        type: path
+        description: Directory for nginx access and error logs.
+      node_webapp_proxy_read_timeout:
+        type: str
+        description: nginx proxy_read_timeout value.
+        default: 60s
+      node_webapp_tls_enabled:
+        type: bool
+        description: Serve HTTPS and redirect HTTP to HTTPS.
+        default: true
+      node_webapp_tls_cert:
+        type: path
+        description: Absolute path to the TLS certificate.
+      node_webapp_tls_key:
+        type: path
+        description: Absolute path to the TLS private key.
+      node_webapp_tls_protocols:
+        type: str
+        description: nginx ssl_protocols value.
+        default: "TLSv1.2 TLSv1.3"
+      node_webapp_dir_mode:
+        type: str
+        description: Mode of the application root directory.
+        default: "0750"
+      node_webapp_env_dir_mode:
+        type: str
+        description: Mode of the environment directory.
+        default: "0750"
+      node_webapp_env_file_mode:
+        type: str
+        description: Mode of the environment file.
+        default: "0600"
+      node_webapp_unit_mode:
+        type: str
+        description: Mode of the systemd unit file.
+        default: "0644"
