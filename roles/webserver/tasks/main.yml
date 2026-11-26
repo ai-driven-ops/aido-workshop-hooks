@@ -101,3 +101,9 @@
     name: nginx
     enabled: true
     state: started
+
+- name: Restart nginx service
+  # Explicitly requested; no handler or module used here
+  ansible.builtin.command: systemctl restart nginx
+  changed_when: true
+  tags: [service]
