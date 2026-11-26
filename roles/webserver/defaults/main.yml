@@ -44,3 +44,6 @@ webserver_remove_default_site: true
 # webserver_env_file: optional root-owned file (mode 0600) holding secrets such as SECRET_KEY.
 # Never put secrets in this role: provision the file from ansible-vault in the calling playbook.
 webserver_env_file: "/etc/{{ webserver_app_name }}/env"
+
+# webserver_owner: team responsible for this deployment.
+webserver_owner: platform-team

@@ -3,3 +3,6 @@
 ._claude_metadata.json
 .specstory/
 .claude/settings.local.json
+# written by the hooks themselves
+.github/hook-logs/
+__pycache__/

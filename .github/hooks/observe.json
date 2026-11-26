@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "bash": "python3 scripts/hooks/observe.py",
+        "powershell": "python scripts\\hooks\\observe.py",
+        "timeoutSec": 5
+      }
+    ],
+    "userPromptSubmitted": [
+      {
+        "type": "command",
+        "bash": "python3 scripts/hooks/observe.py",
+        "powershell": "python scripts\\hooks\\observe.py",
+        "timeoutSec": 5
+      }
+    ],
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "python3 scripts/hooks/observe.py",
+        "powershell": "python scripts\\hooks\\observe.py",
+        "timeoutSec": 5
+      }
+    ],
+    "postToolUse": [
+      {
+        "type": "command",
+        "bash": "python3 scripts/hooks/observe.py",
+        "powershell": "python scripts\\hooks\\observe.py",
+        "timeoutSec": 5
+      }
+    ],
+    "preCompact": [
+      {
+        "type": "command",
+        "bash": "python3 scripts/hooks/observe.py",
+        "powershell": "python scripts\\hooks\\observe.py",
+        "timeoutSec": 5
+      }
+    ],
+    "subagentStart": [
+      {
+        "type": "command",
+        "bash": "python3 scripts/hooks/observe.py",
+        "powershell": "python scripts\\hooks\\observe.py",
+        "timeoutSec": 5
+      }
+    ],
+    "subagentStop": [
+      {
+        "type": "command",
+        "bash": "python3 scripts/hooks/observe.py",
+        "powershell": "python scripts\\hooks\\observe.py",
+        "timeoutSec": 5
+      }
+    ],
+    "agentStop": [
+      {
+        "type": "command",
+        "bash": "python3 scripts/hooks/observe.py",
+        "powershell": "python scripts\\hooks\\observe.py",
+        "timeoutSec": 5
+      }
+    ]
+  }
+}
