@@ -1,0 +1,6 @@
+---
+- name: Reload nginx service
+  ansible.builtin.systemd:
+    name: nginx
+    state: reloaded
+  tags: [service]
