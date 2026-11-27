@@ -1,0 +1,6 @@
+---
+- name: Restart nginx service
+  ansible.builtin.systemd:
+    name: nginx
+    state: restarted
+  tags: [service]
