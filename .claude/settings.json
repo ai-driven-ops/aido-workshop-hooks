@@ -48,8 +48,8 @@
           },
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/check_iac.py\"",
-            "timeout": 60
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/require_check.py\"",
+            "timeout": 30
           }
         ]
       }
@@ -86,8 +86,8 @@
           },
           {
             "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/check_iac.py\"",
-            "timeout": 120
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/hooks/require_check.py\"",
+            "timeout": 60
           }
         ]
       }
